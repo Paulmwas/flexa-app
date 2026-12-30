@@ -17,7 +17,7 @@ describe('buildSteps', () => {
   const steps = buildSteps(s15);
 
   it('starts with a 3-second countdown', () => {
-    expect(steps[0]).toEqual({ kind: 'countdown', seconds: 3 });
+    expect(steps[0]).toEqual({ kind: 'countdown', seconds: 6 });
   });
 
   it('includes every set of every main exercise', () => {

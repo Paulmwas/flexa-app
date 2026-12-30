@@ -19,7 +19,8 @@ import {
 import type { LoggedSet } from '@/features/session/results';
 import { exerciseOrder, isFinalExercise, type Step } from '@/features/session/steps';
 import { useSessionRunner } from '@/features/session/useSessionRunner';
-import { entryCue, tickCue } from '@/features/session/voiceCues';
+import { beepGo, beepTick, entryCue, tickCue } from '@/features/session/voiceCues';
+import { beep, preloadBeeps } from '@/services/beeps';
 import { localToday } from '@/services/clock';
 import { say, stopVoice } from '@/services/voice';
 import { useAppData, type ActiveSession } from '@/state/AppData';
@@ -52,6 +53,10 @@ function Player({ active }: { active: ActiveSession }) {
   const [sheet, setSheet] = useState<SheetMode>(null);
   const [pain, setPain] = useState<PainView>(null);
   const [voiceOn, setVoiceOn] = useState(data.voiceOn);
+  const beepsOn = data.extras.beeps;
+  useEffect(() => {
+    if (beepsOn) preloadBeeps();
+  }, [beepsOn]);
   const finished = useRef(false);
   const lines = useMemo(
     () => coach({ style: data.coachStyle, address: data.extras.coachAddress }),
@@ -108,6 +113,7 @@ function Player({ active }: { active: ActiveSession }) {
     },
     onStepChange: (step, phase) => {
       if (step && data.hapticsOn) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      if (step && beepsOn && beepGo(step, phase)) beep('go');
       if (step) speak(entryCue({ session: active.session, step, phase, nameFor, cueFor, lines }));
     },
     onComplete: () => {
@@ -120,15 +126,17 @@ function Player({ active }: { active: ActiveSession }) {
     exIdFor.current = runner.exerciseIdFor;
   });
 
-  // "Ten seconds" and "halfway" while a timer runs. Only refs and speech here, no state.
+  // Beeps on 3-2-1, the spoken start countdown, "Ten seconds" and "halfway". Only refs and sound here, no state.
   const lastTick = useRef<{ index: number; phase: string | null; left: number | null }>({ index: -1, phase: null, left: null });
   useEffect(() => {
     const prev = lastTick.current;
     lastTick.current = { index: runner.index, phase: runner.phase, left: runner.secondsLeft };
-    if (!voiceOn || runner.paused || prev.index !== runner.index || prev.phase !== runner.phase) return;
+    if (runner.paused || prev.index !== runner.index || prev.phase !== runner.phase) return;
+    if (beepsOn && beepTick(runner.step, runner.phase, prev.left, runner.secondsLeft)) beep('tick');
+    if (!voiceOn) return;
     const line = tickCue(runner.step, runner.phase, prev.left, runner.secondsLeft, lines);
     if (line) say(line);
-  }, [runner.secondsLeft, runner.index, runner.phase, runner.step, runner.paused, voiceOn, lines]);
+  }, [runner.secondsLeft, runner.index, runner.phase, runner.step, runner.paused, voiceOn, beepsOn, lines]);
 
   const toggleVoice = () => {
     const next = !voiceOn;

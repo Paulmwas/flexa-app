@@ -29,6 +29,7 @@ import {
   wasReminderOffered,
 } from '@/services/preferences';
 import { requestPermission } from '@/services/reminders';
+import { backupNow } from '@/features/sync/useBackup';
 import { useAppData, type FinishedSession } from '@/state/AppData';
 import { AppText, Button, Card, Chip, Screen } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
@@ -150,6 +151,7 @@ function Finish({ done }: { done: FinishedSession }) {
     if (tip) setFoodTipShownOn(today);
     data.setLastFinished(null);
     data.refresh();
+    backupNow().catch(() => {});
     router.replace('/');
   };
 

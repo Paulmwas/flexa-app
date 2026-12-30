@@ -61,6 +61,8 @@ export type Extras = {
   pauseCard: boolean;
   /** Keep the support card visible in Settings after the user asked for help (B rule 27). */
   supportVisible: boolean;
+  /** Short beeps on the last 3 seconds of every timer, and a "go" beep. On by default. */
+  beeps: boolean;
 };
 
 const EXTRA_KEYS: Record<keyof Extras, [string, boolean]> = {
@@ -69,6 +71,7 @@ const EXTRA_KEYS: Record<keyof Extras, [string, boolean]> = {
   limitProtein: ['pref.limitProtein', false],
   pauseCard: ['pref.pauseCard', false],
   supportVisible: ['pref.supportVisible', false],
+  beeps: ['pref.beeps', true],
 };
 
 export function getExtras(): Extras {

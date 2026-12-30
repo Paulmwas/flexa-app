@@ -15,6 +15,7 @@ import type { LoggedSet } from '@/features/session/results';
 import { localToday } from '@/services/clock';
 import { getChosenRechargeWeek, getExtras, getReminderPause, type Extras } from '@/services/preferences';
 import { configureNotifications, syncReminders } from '@/services/reminders';
+import { backupNow } from '@/features/sync/useBackup';
 
 export type ActiveSession = {
   /** Database row ID. */
@@ -98,7 +99,14 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   // Coming back to the app: reload (the date may have changed). This also rebuilds reminders.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') refresh();
+      if (s !== 'active') return;
+      refresh();
+      // Opt-in backup, in the background. Offline or signed out: nothing happens, nothing waits.
+      backupNow()
+        .then((r) => {
+          if (r && r.changedHere > 0) refresh();
+        })
+        .catch(() => {});
     });
     return () => sub.remove();
   }, [refresh]);

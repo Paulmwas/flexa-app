@@ -11,6 +11,7 @@ import {
   faCheck,
   faChartLine,
   faCircleCheck,
+  faCloudArrowUp,
   faCommentDots,
   faDumbbell,
   faEllipsis,
@@ -64,6 +65,7 @@ export const icons = {
   check: faCheck,
   minus: faMinus,
   plus: faPlus,
+  sync: faCloudArrowUp,
 } as const;
 
 export type IconName = keyof typeof icons;

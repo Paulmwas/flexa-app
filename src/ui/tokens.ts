@@ -88,7 +88,11 @@ export const space = {
   xxxl: 64,
 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;
+/**
+ * Radius carries hierarchy: actions are pills (thumb-shaped), grouped settings are soft cards,
+ * small marks are nearly square. Not one radius on everything.
+ */
+export const radius = { sm: 6, md: 12, lg: 16, pill: 999 } as const;
 
 export const touch = {
   min: 48,

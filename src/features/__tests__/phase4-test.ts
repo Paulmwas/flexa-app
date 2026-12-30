@@ -6,7 +6,7 @@ import { strings } from '@/content/strings.en';
 import { addDays, buildSession, initialState, SLOTS, type Session, type TrainingState } from '@/engine';
 import { input, noFlags, regularHistory, TODAY } from '@/engine/testing/fixtures';
 import { buildSteps, type Step } from '@/features/session/steps';
-import { entryCue, tickCue } from '@/features/session/voiceCues';
+import { beepGo, beepTick, entryCue, tickCue } from '@/features/session/voiceCues';
 import { whyReasons } from '@/features/session/why';
 
 function ready(r: ReturnType<typeof buildSession>): Session {
@@ -208,5 +208,36 @@ describe('food tips (B rules 19–22)', () => {
 
   it('hides protein tips when told to limit protein', () => {
     for (let i = 0; i < 60; i++) expect(tipFor(addDays(TODAY, i), true).protein).toBe(false);
+  });
+});
+
+describe('countdown sound (spoken 3-2-1 and beeps)', () => {
+  const lines = coach({ style: 'neutral', address: false });
+  const countdown = { kind: 'countdown' as const, seconds: 6 };
+
+  it('speaks 3, 2, 1 in the start countdown and nothing before', () => {
+    expect(tickCue(countdown, null, 5, 4, lines)).toBeNull();
+    expect(tickCue(countdown, null, 4, 3, lines)).toBe('3');
+    expect(tickCue(countdown, null, 3, 2, lines)).toBe('2');
+    expect(tickCue(countdown, null, 2, 1, lines)).toBe('1');
+    expect(tickCue(countdown, null, 1, 0, lines)).toBeNull();
+    expect(tickCue(countdown, null, 2, 3, lines)).toBeNull();
+  });
+
+  it('beeps on the last 3 seconds of timers of 5 s or more', () => {
+    const rest = { kind: 'rest' as const, seconds: 45, nextItemIndex: 1 };
+    expect(beepTick(countdown, null, 4, 3)).toBe(true);
+    expect(beepTick(rest, null, 2, 1)).toBe(true);
+    expect(beepTick(rest, null, 5, 4)).toBe(false);
+    expect(beepTick(rest, null, 1, 0)).toBe(false);
+    expect(beepTick(rest, null, 2, 3)).toBe(false); // +15 s added
+    expect(beepTick({ kind: 'rest', seconds: 4, nextItemIndex: null }, null, 3, 2)).toBe(false);
+  });
+
+  it('plays the go beep only when work starts', () => {
+    expect(beepGo({ kind: 'timed', itemIndex: 0, setNo: 1, seconds: 30 } as never, null)).toBe(true);
+    expect(beepGo({ kind: 'rest', seconds: 30, nextItemIndex: 1 }, null)).toBe(false);
+    expect(beepGo(countdown, null)).toBe(false);
+    expect(beepGo(null, null)).toBe(false);
   });
 });

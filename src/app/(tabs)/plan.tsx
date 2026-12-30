@@ -76,7 +76,7 @@ export default function PlanScreen() {
 
 function label(status: string, minutes: number): string {
   if (status === 'done') return p.done;
-  if (status === 'today') return `${p.today} · ${p.planned(minutes)}`;
+  if (status === 'today') return `${p.today}, ${p.planned(minutes).toLowerCase()}`;
   if (status === 'planned') return p.planned(minutes);
   return p.rest;
 }

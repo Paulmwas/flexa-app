@@ -66,7 +66,7 @@ export function Button({
       ]}>
       <View style={styles.row}>
         {icon ? <Icon name={icon} color={fg} size={size === 'start' ? 22 : 18} /> : null}
-        <AppText variant={size === 'start' ? 'headline' : 'label'} color={fg}>
+        <AppText variant={size === 'start' ? 'headline' : 'label'} color={fg} style={styles.text}>
           {label}
         </AppText>
       </View>
@@ -76,10 +76,11 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     paddingHorizontal: space.lg,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, maxWidth: '100%' },
+  text: { flexShrink: 1, textAlign: 'center' },
 });

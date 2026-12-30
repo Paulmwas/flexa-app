@@ -8,6 +8,7 @@ import { deleteAll, exportAll, getSettingsRow, saveSettings, setClearedByClinici
 import { addDays } from '@/engine';
 import { healthResultText } from '@/features/health/HealthCheckForm';
 import { SupportCard } from '@/features/support/SupportCard';
+import { BackupCard } from '@/features/sync/BackupCard';
 import { localToday } from '@/services/clock';
 import {
   clearPreferences,
@@ -17,6 +18,7 @@ import {
   type ThemePreference,
 } from '@/services/preferences';
 import { cancelAllReminders, requestPermission } from '@/services/reminders';
+import { clearSyncAccount } from '@/services/syncAccount';
 import { useAppData } from '@/state/AppData';
 import { AppText, Button, Card, Chip, Screen, Sheet } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
@@ -79,6 +81,8 @@ export default function SettingsScreen() {
   const deleteEverything = async () => {
     deleteAll();
     clearPreferences();
+    // Otherwise the next backup would pull everything straight back onto this phone.
+    clearSyncAccount();
     await cancelAllReminders().catch(() => {});
     setPreference('system');
     setDeleteOpen(false);
@@ -140,6 +144,10 @@ export default function SettingsScreen() {
         <Chip label={cs.voice} selected={data.voiceOn} onPress={() => save({ voiceOn: !data.voiceOn })} testID="voice-toggle" />
         <AppText variant="caption" muted>
           {cs.voiceNote}
+        </AppText>
+        <Chip label={cs.beeps} selected={data.extras.beeps} onPress={() => extra('beeps', !data.extras.beeps)} testID="beeps-toggle" />
+        <AppText variant="caption" muted>
+          {cs.beepsNote}
         </AppText>
         <Chip label={cs.haptics} selected={data.hapticsOn} onPress={() => save({ hapticsOn: !data.hapticsOn })} />
       </Card>
@@ -291,6 +299,8 @@ export default function SettingsScreen() {
           })}
         </View>
       </Card>
+
+      <BackupCard />
 
       <Card>
         <AppText variant="headline">{st.dataHeading}</AppText>

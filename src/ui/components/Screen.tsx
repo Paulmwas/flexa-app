@@ -17,5 +17,5 @@ export function Screen({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { padding: space.md, gap: space.md },
+  content: { paddingHorizontal: space.lg - 4, paddingTop: space.lg, paddingBottom: space.xxl, gap: space.lg },
 });

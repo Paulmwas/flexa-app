@@ -4,7 +4,8 @@
  */
 import type { Session, SessionItem } from '@/engine/types';
 
-export const COUNTDOWN_S = 3;
+/** Long enough for the spoken start line, then "3, 2, 1". */
+export const COUNTDOWN_S = 6;
 /** "Get into position" before every hold (C-apps §16.1, Freeletics pattern). */
 export const SETUP_S = 5;
 

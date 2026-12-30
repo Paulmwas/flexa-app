@@ -7,7 +7,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { strings } from '@/content/strings.en';
 import { useDatabaseMigrations } from '@/db/client';
 import { AppDataProvider } from '@/state/AppData';
 import { AppText } from '@/ui/components';
+import { SplashIntro } from '@/ui/SplashIntro';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
 
@@ -62,11 +63,17 @@ export default function RootLayout() {
   const { success: dbReady, error: dbError } = useDatabaseMigrations();
 
   const ready = (fontsLoaded || !!fontError) && (dbReady || !!dbError);
+  const [introDone, setIntroDone] = useState(false);
+  const endIntro = useCallback(() => setIntroDone(true), []);
 
+  // Safety net: never leave the native splash up if the intro cannot lay out.
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
+    if (!ready) return;
+    const t = setTimeout(() => SplashScreen.hide(), 1500);
+    return () => clearTimeout(t);
   }, [ready]);
 
+  // The native splash stays up until this point (preventAutoHideAsync above).
   if (!ready) return null;
 
   return (
@@ -79,6 +86,7 @@ export default function RootLayout() {
             <RootStack />
           </AppDataProvider>
         )}
+        {!introDone ? <SplashIntro onDone={endIntro} /> : null}
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -34,10 +34,14 @@ src/content/        strings.en.ts, bannedWords.ts, greeting.ts, coach.ts (wordin
                     foodTips.ts, catalogue.v1.json (exercises)
 src/db/             schema.ts (data model), client.ts, repo.ts (all reads/writes), mappers.ts
 src/engine/         plan engine (pure TS, see src/engine/README.md)
-src/features/       session/ (steps, runner, results, voiceCues, why), reminders/, progress/,
+src/features/       session/ (steps, runner, results, voiceCues, why), reminders/, progress/, sync/ (backup),
                     health/, support/
-src/services/       preferences.ts (small device prefs), reminders.ts, voice.ts (expo-speech), clock.ts
+src/services/       preferences.ts (small device prefs), reminders.ts, voice.ts (expo-speech), beeps.ts (expo-audio),
+                    syncApi.ts + syncAccount.ts (backup server client), clock.ts
 src/state/          AppData.tsx (loads everything the screens need)
+scripts/make-icons.py  draws the app icon, Android adaptive layers, splash image and favicon
+                    (python scripts/make-icons.py; needs Pillow). Mark geometry matches src/ui/SplashIntro.tsx.
+scripts/make-sounds.py writes the countdown beeps in assets/sounds (python scripts/make-sounds.py; no extra packages).
 drizzle/            generated SQL migrations (do not edit by hand)
 __tests__/          unit tests (also src/**/__tests__/)
 ```
@@ -55,3 +59,13 @@ __tests__/          unit tests (also src/**/__tests__/)
 - Food tips only ever suggest adding food; protein tips are hidden when told to limit protein; protein grams appear only as rough examples.
 - A recharge week or an easier session is offered, never forced; choosing one halves the sets or drops a level.
 - Every source file is clean UTF-8.
+
+## Backup (phase 5, optional)
+
+The "Back up my progress" card in Settings talks to the server in `../server`. Set its address
+at build time with `EXPO_PUBLIC_SYNC_URL`: for EAS, add `"env": { "EXPO_PUBLIC_SYNC_URL": "https://<railway domain>" }`
+to the build profile in `eas.json` (the address isn't secret). Without it, the card says backup
+isn't set up and nothing is ever sent. The sign-in token is kept in expo-secure-store.
+Health answers, pain reports and the pain-based avoid list never leave the phone
+(`src/features/sync/rows.ts`, checked field by field against `server/sync/rules.py` in a test).
+Android release builds only allow `https://` addresses.

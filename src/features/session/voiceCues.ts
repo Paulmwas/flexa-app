@@ -78,11 +78,34 @@ export function tickCue(
   now: number | null,
   lines: Lines,
 ): string | null {
+  if (prev === null || now === null || now >= prev) return null;
+  // The start countdown is spoken: "3", "2", "1".
+  if (step?.kind === 'countdown') return now >= 1 && now <= 3 && prev > now ? String(now) : null;
   const length = timedLength(step, phase);
-  if (length === null || prev === null || now === null || now >= prev) return null;
+  if (length === null) return null;
   if (length >= 20 && prev > 10 && now <= 10 && now > 0) return 'Ten seconds.';
   const half = Math.floor(length / 2);
   if (step?.kind === 'hold' && length >= 30 && prev > half && now <= half) return lines.halfway;
   if (step?.kind === 'timed' && length >= 30 && prev > half && now <= half) return lines.midSet;
   return null;
+}
+
+/** Shortest timer that gets end-of-timer beeps; shorter ones would be all beeps. */
+export const BEEP_MIN_S = 5;
+
+/**
+ * A "tick" beep as a timer passes 3, 2 and 1 seconds left (start countdown, rests, timed sets, holds).
+ * Pure: the player plays the sound.
+ */
+export function beepTick(step: Step | null, phase: HoldPhase | null, prev: number | null, now: number | null): boolean {
+  if (!step || prev === null || now === null || now >= prev || now < 1 || now > 3) return false;
+  const length = step.kind === 'countdown' ? step.seconds : timedLength(step, phase);
+  return length !== null && length >= BEEP_MIN_S;
+}
+
+/** The higher "go" beep when work starts: a timed set, a set of reps, or a hold's work phase. */
+export function beepGo(step: Step | null, phase: HoldPhase | null): boolean {
+  if (!step) return false;
+  if (step.kind === 'timed' || step.kind === 'reps') return true;
+  return step.kind === 'hold' && phase === 'work';
 }
