@@ -63,7 +63,7 @@ __tests__/          unit tests (also src/**/__tests__/)
 ## Backup (phase 5, optional)
 
 The "Back up my progress" card in Settings talks to the server in `../server`. Set its address
-at build time with `EXPO_PUBLIC_SYNC_URL`: for EAS, add `"env": { "EXPO_PUBLIC_SYNC_URL": "https://<railway domain>" }`
+at build time with `EXPO_PUBLIC_SYNC_URL`: for EAS it is set per build profile in `eas.json` (`"env": { "EXPO_PUBLIC_SYNC_URL": "https://flexa-api-5k08.onrender.com" }`)
 to the build profile in `eas.json` (the address isn't secret). Without it, the card says backup
 isn't set up and nothing is ever sent. The sign-in token is kept in expo-secure-store.
 Health answers, pain reports and the pain-based avoid list never leave the phone
