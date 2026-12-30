@@ -1,5 +1,5 @@
 /**
- * Talks to the Flexa sync server (server/README.md). Plain fetch, 15-second timeout.
+ * Talks to the Flexa sync server (server/README.md). Plain fetch, 90-second timeout.
  * The server address comes from EXPO_PUBLIC_SYNC_URL at build time; without it, backup is hidden.
  */
 import type { PullResult, PushResult } from '@/features/sync/runSync';
@@ -18,7 +18,8 @@ export class SyncError extends Error {
   }
 }
 
-const TIMEOUT_MS = 15_000;
+/** Long enough for a sleeping free-plan server to wake up (Render Free: about a minute after 15 idle minutes). */
+const TIMEOUT_MS = 90_000;
 
 async function call<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<{ status: number; body: T }> {
   if (!SYNC_URL) throw new SyncError('offline', 'No sync server set');
